@@ -17,7 +17,13 @@ export interface ApiMeta {
   latency_ms?: number;
   cached?: boolean;
   total?: number;
+  /** Pass back as `cursor` for the next page. */
+  next_cursor?: string;
+  /** More pages available. */
+  has_next_page?: boolean;
+  /** @deprecated The API sends `next_cursor`; the paginators read both. */
   cursor?: string;
+  /** @deprecated The API sends `has_next_page`; the paginators read both. */
   has_next?: boolean;
   /** Conversation: tweets above a mid-thread tweet, oldest first (not billed). */
   thread_context?: Tweet[];
@@ -631,8 +637,40 @@ export interface UploadMediaResult {
 // ─── Interaction Check ──────────────────────────────────────────
 
 export interface InteractionCheckResult {
+  /** Set by the SDK: the interaction was seen (`retweeted` / `replied` / `quoted`). */
   found: boolean;
-  tweet_id?: string;
+  /** The interaction was seen AND met every condition (`min_tags`); gate on this one. */
+  verified: boolean;
+  /** check-retweet only. */
+  retweeted?: boolean;
+  /** check-reply only. */
+  replied?: boolean;
+  /** check-quote only. */
+  quoted?: boolean;
+  tweetId: string;
+  username: string;
+  checkedAt: string;
+  /** check-retweet: `reposts_tab` when found, else `none`. */
+  source?: 'reposts_tab' | 'none';
+  /**
+   * How far the check looked. A `false` means "not in the newest items X served", not "never":
+   * check-retweet reads the account's newest reposts (`reposts_more: true` = older history was
+   * not read), so for a post checked days later match against `tweets.retweeters()` instead.
+   */
+  scanned?: {
+    reposts?: number;
+    reposts_read?: string;
+    reposts_ended?: boolean;
+    reposts_more?: boolean;
+    items?: number;
+    own?: number;
+  };
+  /** check-reply / check-quote with `min_tags`. */
+  tags_required?: number;
+  tags_found?: number;
+  tags_met?: boolean;
+  replyTweet?: Tweet | null;
+  quoteTweet?: Tweet | null;
   [key: string]: unknown;
 }
 

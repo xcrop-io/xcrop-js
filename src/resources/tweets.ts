@@ -242,45 +242,53 @@ export class TweetsResource {
   // ─── Interaction Checks ───────────────────────────────────────
 
   /**
-   * Check if a user retweeted a tweet.
+   * Check if a user retweeted a tweet. Reads the account's newest reposts: suited to
+   * "verify right after the user clicked"; see `scanned.reposts_more` for older posts.
    */
   async checkRetweet(
     tweetId: string,
     username: string
   ): Promise<ApiResponse<InteractionCheckResult>> {
-    return this.http.request<InteractionCheckResult>({
-      method: 'GET',
-      path: `/tweets/${encodeURIComponent(tweetId)}/check-retweet`,
-      query: { username },
-    });
+    return this.interactionCheck(tweetId, 'check-retweet', 'retweeted', { username });
   }
 
   /**
-   * Check if a user replied to a tweet.
+   * Check if a user replied to a tweet. `min_tags` (0-20) also requires that many @mentions.
    */
   async checkReply(
     tweetId: string,
-    username: string
+    username: string,
+    params: { min_tags?: number } = {}
   ): Promise<ApiResponse<InteractionCheckResult>> {
-    return this.http.request<InteractionCheckResult>({
-      method: 'GET',
-      path: `/tweets/${encodeURIComponent(tweetId)}/check-reply`,
-      query: { username },
-    });
+    return this.interactionCheck(tweetId, 'check-reply', 'replied', { username, min_tags: params.min_tags });
   }
 
   /**
-   * Check if a user quoted a tweet.
+   * Check if a user quoted a tweet. `min_tags` (0-20) also requires that many @mentions.
    */
   async checkQuote(
     tweetId: string,
-    username: string
+    username: string,
+    params: { min_tags?: number } = {}
   ): Promise<ApiResponse<InteractionCheckResult>> {
-    return this.http.request<InteractionCheckResult>({
+    return this.interactionCheck(tweetId, 'check-quote', 'quoted', { username, min_tags: params.min_tags });
+  }
+
+  // The API names the answer per check (retweeted / replied / quoted); `found` is the one
+  // name that works for all three. Up to 1.2.0 `found` was typed but never set.
+  private async interactionCheck(
+    tweetId: string,
+    route: string,
+    field: 'retweeted' | 'replied' | 'quoted',
+    query: Record<string, string | number | undefined>
+  ): Promise<ApiResponse<InteractionCheckResult>> {
+    const res = await this.http.request<InteractionCheckResult>({
       method: 'GET',
-      path: `/tweets/${encodeURIComponent(tweetId)}/check-quote`,
-      query: { username },
+      path: `/tweets/${encodeURIComponent(tweetId)}/${route}`,
+      query,
     });
+    if (res.data && typeof res.data === 'object') res.data.found = res.data[field] === true;
+    return res;
   }
 }
 
@@ -313,8 +321,8 @@ export async function* paginateTweet<T, P extends PaginationParams = PaginationP
       yield item;
     }
 
-    cursor = response.meta.cursor;
-    hasNext = !!response.meta.has_next && !!cursor;
+    cursor = response.meta.next_cursor ?? response.meta.cursor;
+    hasNext = !!(response.meta.has_next_page ?? response.meta.has_next) && !!cursor;
     page++;
   }
 }

@@ -360,8 +360,8 @@ export async function* paginateUser<T>(
       yield item;
     }
 
-    cursor = response.meta.cursor;
-    hasNext = !!response.meta.has_next && !!cursor;
+    cursor = response.meta.next_cursor ?? response.meta.cursor;
+    hasNext = !!(response.meta.has_next_page ?? response.meta.has_next) && !!cursor;
     page++;
   }
 }

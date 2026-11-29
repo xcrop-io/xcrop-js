@@ -375,11 +375,19 @@ Check if a user interacted with a specific tweet (no connected account needed):
 
 ```typescript
 const { data: retweeted } = await client.tweets.checkRetweet('1234567890', 'username');
-const { data: replied } = await client.tweets.checkReply('1234567890', 'username');
+const { data: replied } = await client.tweets.checkReply('1234567890', 'username', { min_tags: 2 });
 const { data: quoted } = await client.tweets.checkQuote('1234567890', 'username');
 
-console.log(retweeted.found); // boolean
+console.log(retweeted.retweeted, replied.replied, quoted.quoted); // what the API sends
+console.log(retweeted.found);   // the same answer under one name for all three (set by the SDK since 1.2.1)
+console.log(replied.verified);  // found AND every condition met (min_tags): gate on this
+console.log(retweeted.scanned); // how far the check looked
 ```
+
+Each check reads the account's newest items (newest 20 reposts for check-retweet), which fits
+"verify right after the user clicked". A `false` with `scanned.reposts_more: true` only covers that
+window: to check a giveaway days later, read `tweets.retweeters()` once and match entrants against it
+([example](https://github.com/xcrop-io/xcrop-examples/blob/main/javascript/giveaway-check.mjs)).
 
 ## Lists
 
@@ -454,11 +462,11 @@ Per-minute request limits, by plan:
 | Plan | Requests/min |
 |------|---------------|
 | Starter | 60 |
-| Basic | 300 |
-| Pro | 600 |
-| Pay-as-You-Go | 300 |
+| Basic | 600 |
+| Pro | 1,200 |
+| Pay-as-You-Go | 600 |
 
-Every plan (including the free Starter tier) can call all 58 endpoints. Plans
+Every plan (including the free Starter tier) can call every endpoint. Plans
 differ only by monthly credits, the rate limit above, and credit price. On a
 429 the SDK auto-retries with backoff (see `RateLimitError` above for the
 raw `retryAfter`/`remaining`/`limit` fields).
@@ -480,11 +488,15 @@ interface ApiResponse<T> {
     latency_ms?: number;
     cached?: boolean;
     total?: number;
-    cursor?: string;    // For pagination
-    has_next?: boolean; // More pages available
+    next_cursor?: string;    // Pass back as `cursor` for the next page
+    has_next_page?: boolean; // More pages available
   };
 }
 ```
+
+## Examples
+
+Runnable scripts (followers to CSV, giveaway check, keyword monitor, reposters): [xcrop-io/xcrop-examples](https://github.com/xcrop-io/xcrop-examples)
 
 ## License
 
