@@ -270,6 +270,8 @@ export class UsersResource {
 
   /**
    * Follow a user. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async follow(username: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -280,6 +282,8 @@ export class UsersResource {
 
   /**
    * Unfollow a user. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unfollow(username: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -291,6 +295,8 @@ export class UsersResource {
   /**
    * Mute a user with the connected X account (100 credits). Pass a username or
    * `id:<digits>` (or `{ user_id }`). `already` is true when already muted.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async mute(username: string, params: UserLookupParams = {}): Promise<ApiResponse<MuteResult>> {
     return this.http.request<MuteResult>({
@@ -301,6 +307,8 @@ export class UsersResource {
 
   /**
    * Unmute a user. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unmute(username: string, params: UserLookupParams = {}): Promise<ApiResponse<MuteResult>> {
     return this.http.request<MuteResult>({
@@ -312,6 +320,8 @@ export class UsersResource {
   /**
    * Block a user with the connected X account (100 credits). Pass a username or
    * `id:<digits>` (or `{ user_id }`).
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async block(username: string, params: UserLookupParams = {}): Promise<ApiResponse<BlockResult>> {
     return this.http.request<BlockResult>({
@@ -322,6 +332,8 @@ export class UsersResource {
 
   /**
    * Unblock a user. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unblock(username: string, params: UserLookupParams = {}): Promise<ApiResponse<BlockResult>> {
     return this.http.request<BlockResult>({

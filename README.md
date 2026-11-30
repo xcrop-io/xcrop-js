@@ -1,6 +1,6 @@
 # @xcrop/sdk
 
-Official JavaScript/TypeScript SDK for the [XCROP API](https://xcrop.io), the X/Twitter data intelligence platform, covering 58 endpoints (profiles, tweets, search, lists, communities, account monitoring, and the Write API).
+Official JavaScript/TypeScript SDK for the [XCROP API](https://xcrop.io), the X/Twitter data intelligence platform, covering profiles, tweets, search, lists, communities, trending, account monitoring and interaction checks.
 
 - Full TypeScript support with detailed types for all endpoints
 - Auto-retry on rate limits (429) with exponential backoff
@@ -132,6 +132,10 @@ console.log(convo.meta.sort, convo.meta.thread_context); // tweets above a mid-t
 // Time window on quotes and list tweets
 await client.tweets.quotes('1234567890', { since: 1730419200 });
 await client.lists.tweets('1234567890', { until: '2026-11-10' });
+
+// Leave replies out of quotes and list tweets (default true)
+await client.tweets.quotes('1234567890', { include_replies: false });
+await client.lists.tweets('12345', { include_replies: false });
 ```
 
 Tweets now carry `url`, `lang`, `source`, `in_reply_to`, `quoted_tweet`,
@@ -257,121 +261,9 @@ stream.on('error', (err) => {
 stream.close();
 ```
 
-## Write Operations
-
-Write operations require a connected X account.
-
-### Connect Account
-
-```typescript
-// Via credentials
-await client.account.connect({
-  username: 'myuser',
-  password: 'mypass',
-  totp_secret: 'ABCDEF123456',  // Optional 2FA
-});
-
-// Via cookies
-await client.account.connect({
-  cookies: {
-    auth_token: '...',
-    ct0: '...',
-  },
-});
-
-// Check status
-const { data: status } = await client.account.status();
-console.log(status.connected, status.username);
-
-// Disconnect
-await client.account.disconnect();
-```
-
-### Create, Reply, Quote
-
-```typescript
-// Create tweet
-const { data: result } = await client.tweets.create({ text: 'Hello world!' });
-console.log(result.tweet_id);
-
-// Reply
-await client.tweets.reply({ tweet_id: '1234567890', text: 'Great thread!' });
-
-// Quote
-await client.tweets.quote({ tweet_id: '1234567890', text: 'Interesting take' });
-
-// Delete
-await client.tweets.delete('1234567890');
-```
-
-### Like, Retweet, Follow
-
-```typescript
-await client.tweets.like('1234567890');
-await client.tweets.unlike('1234567890');
-
-await client.tweets.retweet('1234567890');
-await client.tweets.unretweet('1234567890');
-
-await client.users.follow('elonmusk');
-await client.users.unfollow('elonmusk');
-```
-
-## Write API
-
-Every call below needs a connected X account (`client.account.connect()`), a
-key with write permission and a paid plan. Each costs 100 credits flat and
-answers `{ success: true, data, meta }`. `already: true` means X said the
-state was already what you asked for.
-
-```typescript
-// Bookmark / pin (pin works on your own posts only: another account's post
-// throws XCropError 400 X_REFUSED)
-await client.tweets.bookmark('1234567890');   // data: { tweet_id, bookmarked: true, already }
-await client.tweets.unbookmark('1234567890'); // bookmarked: false
-await client.tweets.pin('1234567890');        // data: { tweet_id, pinned: true, already }
-await client.tweets.unpin('1234567890');
-
-// Mute / block by username or `id:<digits>`
-await client.users.mute('someuser');          // data: { user_id, username, muted: true, already }
-await client.users.unmute('id:44196397');
-await client.users.block('someuser');         // data: { user_id, username, blocked: true, already }
-await client.users.unblock('someuser');
-
-// Edit your profile (name 50, description 160, location 30, url 100 chars; at least one)
-await client.account.updateProfile({ name: 'New name', description: 'New bio' }); // data: { updated: ['name', 'description'] }
-
-// Send a DM (username or user_id)
-const { data: dm } = await client.dm.send({ username: 'someuser', text: 'Hello!' });
-console.log(dm.message_id, dm.conversation_id);
-
-// Upload media (image/jpeg, image/png, image/webp, image/gif, video/mp4; max 5 MB decoded)
-import { readFileSync } from 'node:fs';
-const { data: media } = await client.media.upload({
-  base64: readFileSync('./photo.jpg').toString('base64'),
-  mime_type: 'image/jpeg',
-});
-await client.tweets.create({ text: 'With a picture', media_ids: [media.media_id!] });
-
-// Post into a community you have joined. community_id is a STRING of digits
-// (a number is rejected with BAD_COMMUNITY_ID); community posts max 280 chars.
-await client.tweets.create({ text: 'Hello community', community_id: '1493446837214187523' });
-
-// Leave replies out of quotes and list tweets (default true)
-await client.tweets.quotes('1234567890', { include_replies: false });
-await client.lists.tweets('12345', { include_replies: false });
-```
-
-Write errors carry a `code`: `X_REFUSED` (400, X refused the action; the
-wording is in `err.reason`), `NOT_FOUND` (404, the post or user does not
-exist; X's wording in `err.reason`), `USER_SUSPENDED` (404), `DM_NOT_ALLOWED`
-(403), `NO_X_ACCOUNT` (403), `PERMISSION_DENIED` (403), `PLAN_UPGRADE_REQUIRED`
-(403), `SESSION_EXPIRED` (401, reconnect the account) and `BAD_COMMUNITY_ID`
-(400).
-
 ## Interaction Checks
 
-Check if a user interacted with a specific tweet (no connected account needed):
+Check if a user interacted with a specific tweet:
 
 ```typescript
 const { data: retweeted } = await client.tweets.checkRetweet('1234567890', 'username');
@@ -449,11 +341,9 @@ Error codes returned in `err.code` (the list can grow, keep a fallback branch):
 `NOT_FOUND`, `USER_SUSPENDED`, `USER_UNAVAILABLE` (with `err.reason`),
 `BAD_COMMUNITY_ID`, `BAD_TIME_WINDOW`, `BAD_USER_ID`, `BAD_SORT`, `BAD_CURSOR`
 and `INTERNAL_ERROR` (500). Suspended and unavailable accounts arrive as a
-`NotFoundError` (404) with the matching code. Write codes (`X_REFUSED`,
-`DM_NOT_ALLOWED`, `NO_X_ACCOUNT`, `PERMISSION_DENIED`, `PLAN_UPGRADE_REQUIRED`,
-`SESSION_EXPIRED`) are listed in the Write API section. Since 1.2.0 a 401 or 403
+`NotFoundError` (404) with the matching code. Since 1.2.0 a 401 or 403
 error carries the API's own code when it sent one (before, always `AUTH_ERROR`
-/ `FORBIDDEN`), and `err.reason` also holds X's `x_reason` on writes.
+/ `FORBIDDEN`).
 
 ## Rate Limits
 

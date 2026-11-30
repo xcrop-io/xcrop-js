@@ -106,6 +106,8 @@ export class TweetsResource {
    * `media_ids` come from `media.upload()`. `community_id` posts into a
    * community the account has joined: a STRING of digits (a number is
    * rejected), and the text is limited to 280 characters.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async create(params: CreateTweetParams): Promise<ApiResponse<WriteResult>> {
     const body: Record<string, unknown> = { text: params.text };
@@ -125,6 +127,8 @@ export class TweetsResource {
 
   /**
    * Reply to a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async reply(params: ReplyTweetParams): Promise<ApiResponse<WriteResult>> {
     return this.http.request<WriteResult>({
@@ -136,6 +140,8 @@ export class TweetsResource {
 
   /**
    * Quote a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async quote(params: QuoteTweetParams): Promise<ApiResponse<WriteResult>> {
     return this.http.request<WriteResult>({
@@ -147,6 +153,8 @@ export class TweetsResource {
 
   /**
    * Delete a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async delete(tweetId: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -159,6 +167,8 @@ export class TweetsResource {
 
   /**
    * Like a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async like(tweetId: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -169,6 +179,8 @@ export class TweetsResource {
 
   /**
    * Unlike a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unlike(tweetId: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -179,6 +191,8 @@ export class TweetsResource {
 
   /**
    * Retweet a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async retweet(tweetId: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -189,6 +203,8 @@ export class TweetsResource {
 
   /**
    * Unretweet a tweet. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unretweet(tweetId: string): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({
@@ -200,6 +216,8 @@ export class TweetsResource {
   /**
    * Bookmark a tweet. Requires a connected X account and a paid plan
    * (100 credits). `already` is true when it was already bookmarked.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async bookmark(tweetId: string): Promise<ApiResponse<BookmarkResult>> {
     return this.http.request<BookmarkResult>({
@@ -210,6 +228,8 @@ export class TweetsResource {
 
   /**
    * Remove a bookmark. Requires a connected X account.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unbookmark(tweetId: string): Promise<ApiResponse<BookmarkResult>> {
     return this.http.request<BookmarkResult>({
@@ -221,6 +241,8 @@ export class TweetsResource {
   /**
    * Pin one of the connected account's own tweets to its profile. Another
    * account's tweet throws `XCropError` 400 `X_REFUSED`.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async pin(tweetId: string): Promise<ApiResponse<PinResult>> {
     return this.http.request<PinResult>({
@@ -231,6 +253,8 @@ export class TweetsResource {
 
   /**
    * Unpin a tweet from the connected account's profile.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async unpin(tweetId: string): Promise<ApiResponse<PinResult>> {
     return this.http.request<PinResult>({

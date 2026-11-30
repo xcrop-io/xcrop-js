@@ -14,6 +14,8 @@ export class AccountResource {
   /**
    * Connect an X account using credentials or cookies.
    * Required for write operations (tweet, like, retweet, follow).
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async connect(
     params: ConnectAccountParams
@@ -42,6 +44,8 @@ export class AccountResource {
 
   /**
    * Check the current X account connection status.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async status(): Promise<ApiResponse<AccountStatus>> {
     return this.http.request<AccountStatus>({
@@ -64,6 +68,8 @@ export class AccountResource {
    * Edit the connected account's profile. Only the fields you send change
    * (name 50, description 160, location 30, url 100 characters; at least one).
    * Requires a connected X account and a paid plan (100 credits).
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async updateProfile(
     params: UpdateProfileParams
@@ -84,6 +90,8 @@ export class AccountResource {
 
   /**
    * Disconnect the X account and remove stored credentials.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async disconnect(): Promise<ApiResponse<{ success: boolean }>> {
     return this.http.request<{ success: boolean }>({

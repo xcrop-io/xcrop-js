@@ -10,6 +10,8 @@ export class DmResource {
    * Pass `username` (or `id:<digits>`) or `user_id`. A recipient whose DM
    * settings refuse this account throws `ForbiddenError` with code
    * `DM_NOT_ALLOWED`.
+   *
+   * @deprecated The XCROP Write API is currently unavailable; the server answers 404.
    */
   async send(params: SendDmParams): Promise<ApiResponse<SendDmResult>> {
     if (!params.username && !params.user_id) {
