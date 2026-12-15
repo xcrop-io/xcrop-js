@@ -6,6 +6,8 @@ JavaScript and TypeScript client for the [XCROP API](https://xcrop.io). Read X (
 
 Check [service status](https://xcrop.io/status) before running post search examples. During maintenance, `/v2/search` returns `503 SEARCH_MAINTENANCE`
 
+Older clients may still expose Lists, Communities and Write methods. Those API routes return `410 ENDPOINT_RETIRED`. See the [current endpoints](https://xcrop.io/endpoints)
+
 - Full TypeScript support with detailed types for all endpoints
 - Auto-retry on rate limits (429) with exponential backoff
 - Auto-retry on server errors (5xx), max 3 attempts
@@ -109,7 +111,7 @@ const { data: qn } = await client.users.checkQualifiedName('elonmusk', {
 User objects now include `location`, `website`, `banner_image`, `likes_count`,
 `media_count`, `protected`, `can_dm`, `pinned_tweet_ids`, `automated`,
 `automated_by` and `affiliation` (all nullable: `null` means X did not send it).
-Community member and moderator rows add `community_role`.
+
 
 ## Tweets
 
@@ -133,13 +135,11 @@ const { data: retweeters } = await client.tweets.retweeters('1234567890', { coun
 const convo = await client.tweets.conversation('1234567890', { sort: 'likes', since: '2026-11-01' });
 console.log(convo.meta.sort, convo.meta.thread_context); // tweets above a mid-thread tweet
 
-// Time window on quotes and list tweets
+// Time window on quotes
 await client.tweets.quotes('1234567890', { since: 1730419200 });
-await client.lists.tweets('1234567890', { until: '2026-11-10' });
 
-// Leave replies out of quotes and list tweets (default true)
+// Leave replies out of quotes (default true)
 await client.tweets.quotes('1234567890', { include_replies: false });
-await client.lists.tweets('12345', { include_replies: false });
 ```
 
 Tweets now carry `url`, `lang`, `source`, `in_reply_to`, `quoted_tweet`,
@@ -159,20 +159,6 @@ variant has `bitrate: null`). `place` adds `id`, `name`, `place_type` and
 `bounding_box`. On a repost the top-level `metrics` are the original post's
 counts.
 
-## Communities
-
-X Communities data. `count` is a minimum on members and moderators: X serves
-whole pages, so a response can hold more rows than requested.
-
-```typescript
-const { data: community } = await client.communities.get('1708766018985501165');
-const { data: tweets } = await client.communities.tweets('1708766018985501165', { count: 20 });
-const { data: members } = await client.communities.members('1708766018985501165', { sort: 'name' });
-const { data: mods } = await client.communities.moderators('1708766018985501165', { sort: 'default' });
-```
-
-`rules[]` items carry an `id`, and `members_preview` is an array of user
-objects.
 
 ## Search
 
@@ -218,11 +204,7 @@ client.paginate.userMedia(username, params)
 client.paginate.userVerifiedFollowers(username, params)
 client.paginate.tweetConversation(tweetId, params)
 client.paginate.tweetQuotes(tweetId, params)
-client.paginate.listTweets(listId, params)
-client.paginate.listMembers(listId, params)
-client.paginate.listSubscribers(listId, params)
-client.paginate.communityTweets(communityId, params)
-client.paginate.communityMembers(communityId, params)
+
 ```
 
 
@@ -246,13 +228,6 @@ Each check reads the account's newest items (newest 20 reposts for check-retweet
 window: to check a giveaway days later, read `tweets.retweeters()` once and match entrants against it
 ([example](https://github.com/xcrop-io/xcrop-examples/blob/main/javascript/giveaway-check.mjs)).
 
-## Lists
-
-```typescript
-const { data: tweets } = await client.lists.tweets('12345', { count: 50 });
-const { data: members } = await client.lists.members('12345');
-const { data: subs } = await client.lists.subscribers('12345');
-```
 
 ## Trending
 
