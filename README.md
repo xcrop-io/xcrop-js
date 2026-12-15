@@ -1,12 +1,16 @@
 # @xcrop/sdk
 
-Official JavaScript/TypeScript SDK for the [XCROP API](https://xcrop.io), the X/Twitter data intelligence platform, covering profiles, tweets, search, lists, communities, trending, account monitoring and interaction checks.
+JavaScript and TypeScript client for the [XCROP API](https://xcrop.io). Read X (Twitter) profiles, timelines and follower lists, fetch trends and check giveaway entries
+
+[JavaScript and TypeScript setup](https://xcrop.io/docs/sdk-js) · [Batch profile lookup](https://xcrop.io/answers/bulk-twitter-profile-lookup) · [Runnable examples](https://github.com/xcrop-io/xcrop-examples)
+
+Check [service status](https://xcrop.io/status) before running post search examples. During maintenance, `/v2/search` returns `503 SEARCH_MAINTENANCE`
 
 - Full TypeScript support with detailed types for all endpoints
 - Auto-retry on rate limits (429) with exponential backoff
 - Auto-retry on server errors (5xx), max 3 attempts
 - Auto-pagination via async iterators
-- SSE streaming support for search and real-time feeds
+- [Endpoint reference](https://xcrop.io/endpoints) with request and response examples
 - ESM and CommonJS dual output
 - Zero dependencies (uses native `fetch`)
 
@@ -221,45 +225,6 @@ client.paginate.communityTweets(communityId, params)
 client.paginate.communityMembers(communityId, params)
 ```
 
-## Streaming
-
-### Search Stream (SSE)
-
-```typescript
-const stream = client.search.stream({ query: 'crypto', count: 500 });
-
-stream.on('tweet', (tweet) => {
-  console.log(tweet.text);
-});
-
-stream.on('done', (meta) => {
-  console.log('Stream complete', meta);
-});
-
-stream.on('error', (err) => {
-  console.error('Stream error', err);
-});
-
-// Close early
-stream.close();
-```
-
-### Real-time Stream
-
-```typescript
-const stream = client.stream.connect();
-
-stream.on('tweet', (tweet) => {
-  console.log('New tweet:', tweet.text);
-});
-
-stream.on('error', (err) => {
-  console.error(err);
-});
-
-// Close when done
-stream.close();
-```
 
 ## Interaction Checks
 
@@ -301,10 +266,7 @@ const { data: usTrends } = await client.trending.get({ country: 'United States' 
 
 ## Account Monitoring
 
-Track specific X accounts over time (profile snapshots, tweet activity) via
-the `users` and `search` endpoints above: poll `client.users.get()` /
-`client.users.tweets()` on a schedule, or use `client.stream.connect()` for
-real-time updates.
+Poll `client.users.get()` and `client.users.tweets()` on a schedule to track profile changes and recent posts. Save the latest post ID after each successful sync
 
 ## Credits
 
@@ -356,7 +318,7 @@ Per-minute request limits, by plan:
 | Pro | 1,200 |
 | Pay-as-You-Go | 600 |
 
-Every plan (including the free Starter tier) can call every endpoint. Plans
+Check [current endpoint availability](https://xcrop.io/status). Plans
 differ only by monthly credits, the rate limit above, and credit price. On a
 429 the SDK auto-retries with backoff (see `RateLimitError` above for the
 raw `retryAfter`/`remaining`/`limit` fields).
